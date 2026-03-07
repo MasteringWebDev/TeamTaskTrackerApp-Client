@@ -1,42 +1,92 @@
 import Card from 'react-bootstrap/Card'
 import Button from 'react-bootstrap/Button'
 import Form from 'react-bootstrap/Form'
+import axios from 'axios'
 
-function Task() {
+const API_PREFIX = import.meta.env.VITE_API_PREFIX
+
+function Task({ task, currentUser, setEditTask, fetchTasks }) {
+  const isTaskCreator = task.creator._id == currentUser._id
+
+  let backgroundColor = 'bg-primary-subtle'
+  if(task.status == 'inprogress') {
+    backgroundColor = 'bg-warning-subtle'
+  } else if(task.status == 'done') {
+    backgroundColor = 'bg-success-subtle'
+  }
+
+  async function deleteTask(taskId) {
+    try {
+      await axios.delete(
+        `${API_PREFIX}/tasks/${taskId}`
+      )
+      fetchTasks()
+    } catch (error) {
+      console.log(error)
+    }
+  }
+
+  async function updateTaskStatus(taskId, status) {
+    try {
+      await axios.patch(
+        `${API_PREFIX}/tasks/${taskId}`,
+        { status }
+      )
+      fetchTasks()
+    } catch (error) {
+      console.log(error)
+    }
+  }
+
   return (
-    <Card style={{ width: '18rem' }}>
+    <Card
+      className='mt-3'
+      style={{ width: '18rem' }}>
       <Card.Header>
-        Created: 01/03/2026
+        Created: {new Date(task.createdAt).toLocaleDateString()}
       </Card.Header>
-      <Card.Body>
-        <Card.Title>Create Instagram Clone</Card.Title>
+      <Card.Body 
+        className={`${backgroundColor}`}
+      >
+        <Card.Title>{task.title}</Card.Title>
         <Card.Subtitle className="mb-2 text-muted">
-          Creator: Maria
+          Creator: {task.creator.fullName}
         </Card.Subtitle>
         <Card.Subtitle className="mb-2 text-muted">
-          Assignee: Madeline
+          Assignee: Unassigned
         </Card.Subtitle>
         <Card.Text>
-          Use the concepts learnt in Social Media App practical session, and try to create a clone of Instagram
+          {task.description}
         </Card.Text>
-        <Form.Select size="sm">
+        <Form.Select size="sm" value={task.priority} disabled>
           <option value="high">🔴 HIGH</option>
           <option value="medium">🟡 MEDIUM</option>
           <option value="low">🔵 LOW</option>
         </Form.Select>
-        <Form.Select size="sm" className='mt-2'>
+        <Form.Select size="sm" className='mt-2' 
+          disabled={!isTaskCreator}
+          value={task.status} 
+          onChange={(e) => updateTaskStatus(task._id, e.target.value)}>
           <option value="todo">TODO</option>
           <option value="inprogress">IN PROGRESS</option>
           <option value="done">DONE</option>
         </Form.Select>
         <div className='d-flex mt-3'>
           <Button variant="primary" size="sm" className='w-100 me-1'>Assign</Button>
-          <Button variant="warning" size="sm" className='w-100 me-1'>Edit</Button>
-          <Button variant="danger" size="sm" className='w-100 me-1'>Delete</Button>
+          {isTaskCreator && (
+            <>
+              <Button variant="warning" size="sm" className='w-100 me-1'
+                onClick={() => setEditTask(task)}
+              >Edit</Button>
+              <Button variant="danger" size="sm" className='w-100 me-1'
+                onClick={() => deleteTask(task._id)}
+              >Delete</Button>
+            </>
+          )}
         </div>
       </Card.Body>
       <Card.Footer>
-        Deadline: 31/03/2026
+        Deadline: {new Date(task.deadline).toLocaleDateString()}
       </Card.Footer>
     </Card>
   );

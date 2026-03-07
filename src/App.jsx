@@ -62,7 +62,7 @@ function App() {
           } />
           <Route path='/tasks' element={
             currentUser ? (
-              <Tasks />
+              <Tasks currentUser={currentUser} />
             ) : (
               <Navigate to="/login" replace />
             ) 
