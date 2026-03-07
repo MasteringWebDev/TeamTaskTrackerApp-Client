@@ -37,7 +37,7 @@ function Tasks({ currentUser }) {
         <AddTask fetchTasks={fetchTasks} />
       </div>
       <Row>
-        <Col md={4}>
+        <Col md={4} style={{ minWidth: '20rem' }}>
           <p className='lead fw-bold border rounded py-1 px-3 bg-primary-subtle'>TODO</p>
           {todoTasks.map(task => (
             <Task 
@@ -49,7 +49,7 @@ function Tasks({ currentUser }) {
             />
           ))}
         </Col>
-        <Col md={4}>
+        <Col md={4} style={{ minWidth: '20rem' }}>
           <p className='lead fw-bold border rounded py-1 px-3 bg-warning-subtle'>IN PROGRESS</p>
           {inprogressTasks.map(task => (
             <Task 
@@ -61,7 +61,7 @@ function Tasks({ currentUser }) {
             />
           ))}
         </Col>
-        <Col md={4}>
+        <Col md={4} style={{ minWidth: '20rem' }}>
           <p className='lead fw-bold border rounded py-1 px-3 bg-success-subtle'>DONE</p>
           {doneTasks.map(task => (
             <Task 

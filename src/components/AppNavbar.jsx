@@ -50,7 +50,7 @@ function AppNavbar({ currentUser, setCurrentUser }) {
             <Nav>
               {currentUser ? (
                 <>
-                  <Nav.Link href="#deets">
+                  <Nav.Link>
                     Hi, {currentUser.fullName}
                   </Nav.Link>
                   <Nav.Link onClick={logout}>Logout</Nav.Link>

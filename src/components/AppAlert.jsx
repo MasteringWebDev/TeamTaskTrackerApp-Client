@@ -4,6 +4,10 @@ import Alert from 'react-bootstrap/Alert';
 function AppAlert({ showAlert }) {
   const [show, setShow] = useState(true);
 
+  setTimeout(() => {
+    setShow(false)
+  }, 1000)
+
   if (show) {
     return (
       <Alert 
