@@ -26,11 +26,11 @@ function Task({ task, currentUser, setEditTask, fetchTasks }) {
     }
   }
 
-  async function updateTaskStatus(taskId, status) {
+  async function updateTask(taskId, data) {
     try {
       await axios.patch(
         `${API_PREFIX}/tasks/${taskId}`,
-        { status }
+        data
       )
       fetchTasks()
     } catch (error) {
@@ -58,7 +58,12 @@ function Task({ task, currentUser, setEditTask, fetchTasks }) {
         <Card.Text>
           {task.description}
         </Card.Text>
-        <Form.Select size="sm" value={task.priority} disabled>
+        <Form.Select size="sm"
+          disabled={!isTaskCreator} 
+          value={task.priority}
+          onChange={(e) => updateTask(task._id, 
+            { priority: e.target.value })}
+        >
           <option value="high">🔴 HIGH</option>
           <option value="medium">🟡 MEDIUM</option>
           <option value="low">🔵 LOW</option>
@@ -66,7 +71,10 @@ function Task({ task, currentUser, setEditTask, fetchTasks }) {
         <Form.Select size="sm" className='mt-2' 
           disabled={!isTaskCreator}
           value={task.status} 
-          onChange={(e) => updateTaskStatus(task._id, e.target.value)}>
+          onChange={(e) => updateTask(task._id,
+            { status: e.target.value }
+          )}
+        >
           <option value="todo">TODO</option>
           <option value="inprogress">IN PROGRESS</option>
           <option value="done">DONE</option>
