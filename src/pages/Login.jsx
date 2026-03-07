@@ -3,12 +3,14 @@ import Button from 'react-bootstrap/Button';
 import Form from 'react-bootstrap/Form';
 import axios from 'axios'
 import { useNavigate } from 'react-router';
+import AppAlert from '../components/AppAlert';
 
 const API_PREFIX = import.meta.env.VITE_API_PREFIX
 
 function Login({ setCurrentUser }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showAlert, setShowAlert] = useState(null)
   const navigate = useNavigate()
 
   async function handleLogin() {
@@ -17,11 +19,13 @@ function Login({ setCurrentUser }) {
         `${API_PREFIX}/users/login`, 
         { email, password}
       )
-      alert(data.message)
       setCurrentUser(data.user)
-      navigate('/tasks')
+      setShowAlert({ type: 'SUCCESS', message: `${data.message}. You will be redirected to dashboard now ...` })
+      setTimeout(() => {
+        navigate('/tasks')
+      }, 1000)
     } catch (error) {
-      alert(error.message)
+      setShowAlert({ type: 'FAILED', message: error.response.data.message })
       console.log(error)
     }
   }
@@ -56,6 +60,9 @@ function Login({ setCurrentUser }) {
           Login
         </Button>
       </Form>
+      {showAlert && (
+        <AppAlert showAlert={showAlert} />
+      )}
     </>
   );
 }

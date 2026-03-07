@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import './App.css'
 import AppNavbar from './components/AppNavbar'
-import { BrowserRouter, Routes, Route } from 'react-router'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router'
 import { Container, Spinner } from 'react-bootstrap'
 import axios from 'axios'
 
 import Home from './pages/Home'
+import Register from './pages/Register'
 import Login from './pages/Login'
 import Tasks from './pages/Tasks'
 
@@ -53,13 +54,18 @@ function App() {
       >
         <Routes>
           <Route path='/' element={<Home />} />
+          <Route path='/register' element={<Register />} />
           <Route path='/login' element={
             <Login
               setCurrentUser={setCurrentUser}
             />
           } />
           <Route path='/tasks' element={
-            <Tasks />
+            currentUser ? (
+              <Tasks />
+            ) : (
+              <Navigate to="/login" replace />
+            ) 
           } />
         </Routes>
       </Container>
