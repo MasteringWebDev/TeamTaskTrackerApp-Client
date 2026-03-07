@@ -80,7 +80,6 @@ function EditTask({ task, setEditTask, fetchTasks }) {
             <Form.Control
               type="date"
               placeholder="Task title"
-              autoFocus
               value={deadline}
               onChange={(e) => setDeadline(e.target.value)}
             />
