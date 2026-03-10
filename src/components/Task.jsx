@@ -5,8 +5,10 @@ import axios from 'axios'
 
 const API_PREFIX = import.meta.env.VITE_API_PREFIX
 
-function Task({ task, currentUser, setEditTask, fetchTasks }) {
+function Task({ task, currentUser, setEditTask, fetchTasks, users }) {
   const isTaskCreator = task.creator._id == currentUser._id
+  const isTaskAssignee = task.assignee?._id == currentUser._id
+  const canEdit = isTaskCreator || isTaskAssignee
 
   let backgroundColor = 'bg-primary-subtle'
   if(task.status == 'inprogress') {
@@ -49,17 +51,32 @@ function Task({ task, currentUser, setEditTask, fetchTasks }) {
         className={`${backgroundColor}`}
       >
         <Card.Title>{task.title}</Card.Title>
-        <Card.Subtitle className="mb-2 text-muted">
-          Creator: {task.creator.fullName}
-        </Card.Subtitle>
-        <Card.Subtitle className="mb-2 text-muted">
-          Assignee: Unassigned
-        </Card.Subtitle>
+        <Form.Select size="sm"
+          disabled={true}
+          onChange={(e) => updateTask(task._id, 
+            { priority: e.target.value })}
+        >
+          <option value="">👤 Creator: {task.creator.fullName}</option>
+        </Form.Select>
+        <Form.Select size="sm" className='mt-2'
+          disabled={!canEdit} 
+          value={task.assignee?._id} 
+          onChange={(e) => updateTask(task._id,
+            { assignee: e.target.value }
+          )}
+        >
+          <option value="">👤 Unassigned</option>
+          {users.map(u => (
+            <option value={u._id} key={u._id}>
+              👤 Assignee: {u.fullName}
+            </option>
+          ))}
+        </Form.Select>
         <Card.Text>
           {task.description}
         </Card.Text>
         <Form.Select size="sm"
-          disabled={!isTaskCreator} 
+          disabled={!canEdit} 
           value={task.priority}
           onChange={(e) => updateTask(task._id, 
             { priority: e.target.value })}
@@ -69,27 +86,26 @@ function Task({ task, currentUser, setEditTask, fetchTasks }) {
           <option value="low">🔵 LOW</option>
         </Form.Select>
         <Form.Select size="sm" className='mt-2' 
-          disabled={!isTaskCreator}
+          disabled={!canEdit}
           value={task.status} 
           onChange={(e) => updateTask(task._id,
             { status: e.target.value }
           )}
         >
-          <option value="todo">TODO</option>
-          <option value="inprogress">IN PROGRESS</option>
-          <option value="done">DONE</option>
+          <option value="todo">⏱️ TODO</option>
+          <option value="inprogress">⏱️ IN PROGRESS</option>
+          <option value="done">⏱️ DONE</option>
         </Form.Select>
         <div className='d-flex mt-3'>
-          <Button variant="primary" size="sm" className='w-100 me-1'>Assign</Button>
+          {canEdit && (
+            <Button variant="warning" size="sm" className='w-100 me-1'
+              onClick={() => setEditTask(task)}
+            >Edit</Button>
+          )}
           {isTaskCreator && (
-            <>
-              <Button variant="warning" size="sm" className='w-100 me-1'
-                onClick={() => setEditTask(task)}
-              >Edit</Button>
-              <Button variant="danger" size="sm" className='w-100 me-1'
-                onClick={() => deleteTask(task._id)}
-              >Delete</Button>
-            </>
+            <Button variant="danger" size="sm" className='w-100 me-1'
+              onClick={() => deleteTask(task._id)}
+            >Delete</Button>
           )}
         </div>
       </Card.Body>

@@ -12,9 +12,11 @@ function Tasks({ currentUser }) {
   const [inprogressTasks, setInprogressTasks] = useState([])
   const [doneTasks, setDoneTasks] = useState([])
   const [editTask, setEditTask] = useState(null)
+  const [users, setUsers] = useState(null)
 
   useEffect(() => {
     fetchTasks()
+    fetchUsers()
   }, [])
 
   async function fetchTasks() {
@@ -25,6 +27,17 @@ function Tasks({ currentUser }) {
       setTodoTasks(data.tasks.filter(t => t.status == 'todo'))
       setInprogressTasks(data.tasks.filter(t => t.status == 'inprogress'))
       setDoneTasks(data.tasks.filter(t => t.status == 'done'))
+    } catch (error) {
+      console.log(error)
+    }
+  }
+
+  async function fetchUsers() {
+    try {
+      const { data } = await axios.get(
+        `${API_PREFIX}/users`
+      )
+      setUsers(data.users)
     } catch (error) {
       console.log(error)
     }
@@ -46,6 +59,7 @@ function Tasks({ currentUser }) {
               currentUser={currentUser}
               setEditTask={setEditTask}
               fetchTasks={fetchTasks}
+              users={users}
             />
           ))}
         </Col>
@@ -58,6 +72,7 @@ function Tasks({ currentUser }) {
               currentUser={currentUser}
               setEditTask={setEditTask}
               fetchTasks={fetchTasks}
+              users={users}
             />
           ))}
         </Col>
@@ -70,6 +85,7 @@ function Tasks({ currentUser }) {
               currentUser={currentUser}
               setEditTask={setEditTask}
               fetchTasks={fetchTasks}
+              users={users}
             />
           ))}
         </Col>
